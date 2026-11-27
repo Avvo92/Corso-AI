@@ -15,7 +15,7 @@ Questi file implementano la **Regola 40** di `CONTESTO_CORSO.md`: blocchi brevi 
 |---------------|----------------|------|-------|
 | 01 testo come numeri | 02 embeddings | `M04_R01_after_C01_before_C02_testo_to_embeddings.md` | ✅ popolato in chiusura C01 (05/10/2026) |
 | 02 embeddings | 03 similarità coseno | `M04_R02_after_C02_before_C03_embeddings_to_similarita.md` | ✅ popolato in chiusura C02b (19/10/2026) |
-| 03 similarità coseno | 04 transformer | `M04_R03_after_C03_before_C04_similarita_to_transformer.md` | ⬜ |
+| 03 similarità coseno | 04 transformer | `M04_R03_after_C03_before_C04_similarita_to_transformer.md` | ✅ popolato in chiusura C03 (09/11/2026) |
 | 04 transformer | 05 HuggingFace | `M04_R04_after_C04_before_C05_transformer_to_hf.md` | ⬜ |
 | 05 HuggingFace | 06 sentiment | `M04_R05_after_C05_before_C06_hf_to_sentiment.md` | ⬜ |
 | 06 sentiment | 07 progetto | `M04_R06_after_C06_before_C07_sentiment_to_progetto.md` | ⬜ |

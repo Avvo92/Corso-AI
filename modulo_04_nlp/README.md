@@ -1,6 +1,6 @@
 # Modulo 4 — NLP, Embeddings & Transformers
 
-> **Stato**: 🟡 **In corso — C01, C02a e C02b chiusi** (02b 19/10/2026, voto difficoltà **8**/10). Capitolo attivo: `03_similarita_coseno.py` (scritto il 19/10/2026). Bridge R02 già popolato: farlo prima del cap.03.
+> **Stato**: 🟡 **In corso — C01–C04 chiusi** (04 il 27/11/2026, voto **6**/10). Prossimo: bridge R04, poi `05_huggingface_pipeline.py`. Voto del cap.03 ancora in attesa.
 > Vedi `CONTESTO_CORSO.md` → Stato Attuale / Ramo testuale nel Prodotto.
 
 > ⚠️ **Debito M3 aperto**: il Modulo 3 è chiuso sui contenuti (10/10 capitoli) ma **non archiviato** — manca l'URL pubblico della demo (portfolio #2, bloccato dalla policy Hugging Face) e restano `12_grad_cam_interpretabilita.py` da svolgere, il TODO 7 e il 🔄 CONFRONTO PRIMA/DOPO del cap.10. Il M4 parte comunque: sono debiti di deploy/coda, non prerequisiti.
@@ -30,9 +30,9 @@ Nota: il portfolio #2 (M3, Gradio) è ancora senza URL; se nel frattempo si sblo
 | 01 | `01_testo_come_numeri.py` ✅ **chiuso** (05/10/2026, voto 4/10) | Normalizzazione e tokenizzazione del testo italiano, Bag of Words, TF-IDF, coseno, `testo_utils.py` | 4/10 (dato) | CPU locale |
 | 02a | `02a_embeddings_concetto.py` ✅ **chiuso** (08/10/2026, voto 6/10) | **L'idea**: mappa dai 30 documenti (co-occorrenze → PPMI → SVD). T1–T4 in `testo_utils.py`. T5 tolto | 6/10 (dato) | CPU locale |
 | 02b | `02b_embeddings_pratica.py` ✅ **chiuso** (19/10/2026, voto 8/10) | **La pratica**: `sentence-transformers`, MiniLM 384, sottoparole, pooling, apprendimento contrastivo, pagella TF-IDF vs mappa vs MiniLM, troncamento a 128, grafico 2D, contratto. Progetto: `embed_utils.py` ✅ | 8/10 (dato) | CPU locale (modelli piccoli) |
-| 03 | `03_similarita_coseno.py` 🟡 **scritto** (19/10/2026, chiusura 02b), da svolgere | Coseno/euclidea/dot su normalizzati, top-k vettorizzato (`top_k` dello studente), soglia di accettazione su numeri veri, precision@k/recall@k (`precision_su_k` dello studente), falsi amici (negazione 0.942, CF 0.992, testi corti), scalabilità → vector DB. Regola 45 applicata. Progetto: `match_utils.py` (match esatto CF/IBAN + semantico) | 6/10 attesa | CPU locale |
-| 04 | `04_transformer_spiegato.py` ⚪ placeholder | Architettura Transformer ad alto livello: attention come "a cosa guardo mentre leggo". Domanda da colloquio. **Mock interview** del modulo (Regola 27) | 7/10 | CPU locale |
-| 05 | `05_huggingface_pipeline.py` ⚪ placeholder | `transformers`: pipeline, tokenizer, modelli pre-addestrati, model card. L'"npm dell'AI" | 6/10 | CPU locale + Colab se serve |
+| 03 | `03_similarita_coseno.py` ✅ **chiuso** (09/11/2026) | Coseno/euclidea/dot, `top_k`, soglia, precision@k/recall@k, falsi amici, `match_utils.py` (esame 8, post 9). Voto difficoltà in attesa | ⏳ | CPU locale |
+| 04 | `04_transformer_spiegato.py` ✅ **chiuso** (27/11/2026, voto 6/10) | Attention su un giocattolo (1.0 → 0.8251). `softmax_righe` esame 4 poi 10. Chiusura anticipata: V7, Mini 3.4, E9, E10, progetto e mock non svolti | 6/10 (dato) | CPU locale |
+| 05 | `05_huggingface_pipeline.py` 🟡 **scritto** (27/11/2026) | Tokenizer MiniLM in cache, `attention_mask`, model card. `conta_token_veri` dello studente | 6/10 attesa | CPU locale |
 | 06 | `06_sentiment_classificazione.py` ⚪ placeholder | Classificazione di testo e sentiment: baseline TF-IDF vs modello pre-addestrato, metriche, analisi errori | 7/10 | CPU locale |
 | 07a | `07a_progetto_core_testuale.py` ⚪ placeholder | Progetto parte 1: mappa pipeline, contratto testuale, `analizza_testo()` **verificato da riga di comando, senza UI** | 6/10 | CPU |
 | 07b | `07b_progetto_streamlit_deploy.py` ⚪ placeholder | Progetto parte 2: app Streamlit, deploy (portfolio #3), latenza + 🔄 CONFRONTO PRIMA/DOPO | 7/10 | CPU + Streamlit Cloud |

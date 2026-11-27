@@ -20,15 +20,11 @@
 # =============================================================================
 
 import os
-import joblib
 import numpy as np
 import pandas as pd
-
 from numpy.typing import NDArray
+from embed_utils import carica_modello_frasi, embedda, carica_vettori
 
-from embed_utils import PERCORSO_VETTORI, carica_modello_frasi, embedda, carica_vettori
-
-from testo_utils import coseno, tokenizza
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PERCORSO_CSV = os.path.join(BASE_DIR, "dati", "note_documenti.csv")
@@ -38,3 +34,53 @@ note = pd.read_csv(PERCORSO_CSV)
 testi = note["testo"].tolist()
 E = carica_vettori()
 modello = carica_modello_frasi()
+
+def top_k(punteggi: NDArray[np.float64], k: int) -> list[tuple[int, float]]:
+    if k > len(punteggi):
+        raise ValueError(f"K non può essere maggiore della lunghezza di punteggi ({len(punteggi)})")
+    idx_sorted = np.argsort(-punteggi)[:k]
+    return [(int(idx), float(punteggi[idx])) for idx in idx_sorted]
+
+def decidi_con_soglia(vicini: list[tuple[int, float]], soglia: float = 0.7) -> list[tuple[int, float]]:
+    return [(i, v) for i, v in vicini if v > soglia]
+
+def precision_su_k(tipi_vicini: list[str], tipo_atteso: str, k: int) -> float:
+    return float(sum(1 for t in tipi_vicini[:k] if t == tipo_atteso) / k)
+
+def pipeline_a_memoria(
+    benchmark: list[tuple[str, str]],
+    corpus_tipi: list[str],
+    E: NDArray[np.float64],
+    modello,
+    k: int = 3,
+    soglia: float = 0.7):
+    
+    qs = embedda([t for t, _ in benchmark], modello, normalizza=True)
+    tipi_qs = [tipo for _, tipo in benchmark]
+    for j, (q, tipo) in enumerate(zip(qs, tipi_qs)):
+        S = E @ q
+        tops = top_k(S, k)
+        precision_prima = precision_su_k([corpus_tipi[i] for i, _ in tops], tipo, k)
+        tops_dopo_soglia = decidi_con_soglia(tops, soglia)
+        precision_dopo = precision_su_k([corpus_tipi[i] for i, _ in tops_dopo_soglia], tipo, k)
+        risposta_modello = "risposta" if tops_dopo_soglia else "non_lo_so"
+        print(f"\nQuery: {benchmark[j]}\n")        
+        print(f"Top{k}:")
+        for t in tops:
+            print(f"Idx:    {t[0]}")
+            print(f"Coseno: {t[1]}")
+            print(f"Tipo:   {corpus_tipi[t[0]]}\n")
+        print(f"Precision@{k} prima della soglia:  {precision_prima}")
+        print(f"Precision@{k} dopo la soglia:      {precision_dopo}")
+        print(f"N vicini che superano la soglia:   {len(tops_dopo_soglia)} ")
+        print(f"Risposta modello:                  {risposta_modello}")
+        
+benchmark = [
+    ("busta paga con totale competenze e trattenute del mese", "busta_paga"),
+    ("redditi da lavoro dipendente e ritenute nella certificazione unica", "cu"),
+    ("estratto conto con elenco movimenti bonifici e saldo progressivo", "estratto_conto"),
+    ("atto notarile", "altro")
+]
+
+if __name__ == "__main__":
+    pipeline_a_memoria(benchmark, note['tipo'].tolist(), E, modello, 3, 0.7)

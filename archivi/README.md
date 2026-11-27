@@ -10,3 +10,6 @@
 | [`ARCHIVIO_PONTE_MATEMATICO.md`](ARCHIVIO_PONTE_MATEMATICO.md) | Ponte M2→M3 — vettori e matrici | ~apr–mag 2026 |
 
 **Prossimo archivio previsto:** `ARCHIVIO_MODULO_03.md` (a fine Modulo 3).
+
+**Archivi ponte previsti (dopo chiusura):**
+- `ARCHIVIO_PONTE_INFERENZA_LOCALE.md` — dopo il Ponte Inferenza Locale (post-M5, Ops + porta systems; canonico dal 03/11/2026). Non creare finché il ponte non è chiuso.

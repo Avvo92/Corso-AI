@@ -5,8 +5,8 @@
 | **Modulo** | M04 — NLP, Embeddings & Transformers |
 | **File capitolo** | `03_similarita_coseno.py` |
 | **File diario** | `M04_C03_similarita_coseno_sessione.md` |
-| **Stato** | in corso (bridge R02 in avvio) |
-| **Voto difficoltà** | — |
+| **Stato** | chiuso il 09/11/2026 (voto difficoltà in attesa) |
+| **Voto difficoltà** | ⏳ |
 
 ---
 
@@ -363,6 +363,77 @@ _(nessuna ancora)_
 
 - Tolti doppio assign e `carica_vettori` su `E`. Resta solo nit opzionale: `.toarray()` su tutta X (ok funzionalmente). Voto esame resta **8.5/10**.
 
+### 2026-10-26 — E6 pipeline a memoria (`03b_pipeline_a_memoria.py`) — **9/10**
+
+- Pipeline + 4 query + tabellina: numeri allineati all’atteso (prec 1.0/1.0/1.0/0.667; sopra soglia 1/2/0/0; esiti risposta/risposta/non_lo_so/non_lo_so).
+- Regola 45 riusata (`top_k`, `decidi_con_soglia`, `precision_su_k`). Esito corretto su lista dopo soglia.
+- Nit: manca riga «cosa avevo dimenticato» (Sez. 2–4); precision_dopo extra; `>` vs `>=`; import inutili (`joblib`, `coseno`, `tokenizza`).
+
+### 2026-10-26 — E7 scheda_ricerca (`03_similarita_coseno.py`) — **6.5/10**
+
+- Chiavi dict + esito + candidati/ranking/sopra_soglia: idea ok; gira sul benchmark.
+- Firma non in consegna: doveva essere `scheda_ricerca(query, E, note, modello, k, soglia)` → **un** dict; qui batch → `list[dict]`.
+- `falso_positivo_semantico_rischio`: moda calcolata sui **candidati** (prima soglia), non sui tipi **sopra_soglia**. Con lista vuota dovrebbe essere False; query 4 dà True per moda sui 3 candidati (busta vs altro).
+- Nit: `top_k` chiamato due volte; manca `note`/nomi `punteggi`; ramo `isinstance(benchmark, tuple)` poco utile.
+
+### 2026-10-26 — E7 — nota studente su firma
+
+- Batch multi-query = scelta consapevole (compatibilità benchmark). Ok come estensione API; non è il bug principale. Resta il criterio moda su `sopra_soglia`. Voto esame resta **6.5/10** finché il rischio non usa la lista giusta.
+
+### 2026-10-26 — E7 — **post-feedback 8/10**
+
+- Batch path: moda su `sopra_soglia` — direzione giusta. `candidati`/`ranking` senza doppio `top_k` — ok.
+- Manca guardia se `sopra_soglia` vuota: `most_common(1)[0]` → IndexError (query 3–4 `non_lo_so`). Atteso: rischio `False`.
+- Ramo `isinstance(..., tuple)` ancora moda su `candidati`. Voto esame resta **6.5/10**.
+
+### 2026-10-26 — E7 — **post-feedback #2 9.5/10**
+
+- Ramo lista: moda su `sopra_soglia`, else `False` — ok.
+- Nit: ramo `tuple` ancora moda su `candidati` + doppio `top_k` (allineare o togliere). Voto esame resta **6.5/10**.
+
+### 2026-10-26 — E7 — **post-feedback #3 9.5/10**
+
+- Ramo `tuple`: moda su `sopra_soglia` ok; manca ancora `else False` (crash se lista vuota) e doppio `top_k`. Percorso benchmark (quello che esegui) già chiuso. Voto esame resta **6.5/10**.
+
+### 2026-10-26 — E7 — **post-feedback #4 10/10**
+
+- Entrambi i rami: moda su `sopra_soglia` + `else False`. Nit cosmetico: nel ramo tuple `"candidati": top_k(S,k)` → usa `candidati`. Voto esame resta **6.5/10**.
+
+### 2026-10-27 — E8 cross-capitolo classifica+cerca (`03_similarita_coseno.py`) — **7/10**
+
+- TODO 1–2: pipe fit + predict/proba ok (usa `estratto_conto`). TODO 3–4: stesso vicino1 con/senza filtro (movimento conto ~0.726) — osservazione corretta.
+- Approccio diverso dalla consegna: re-embed del sottoinsieme invece di `E[idx_tipo]` sulla E già pronta; sovrascrive `E`.
+- TODO 5 debole: «decide solo coseno/soglia, classificatore senza vantaggio». In questo giro il top1 coincide, ma il pezzo che *decide lo spazio* è il classificatore (maschera a monte). Coseno/soglia scelgono *dentro*.
+
+### 2026-10-27 — E9 bi/cross re-rank (`03_similarita_coseno.py`) — **9/10**
+
+- TODO 1: ordine fasi corretto.
+- TODO 2: bi pre-calcola perché vettore standalone; cross dipende dalla query — ok (nit: non è «relazione tra vettore di E e query» come due embedding: legge la *coppia di testi*).
+- TODO 3: interazioni parola-parola smascherano temi diversi (nota 13) — ok.
+
+### 2026-11-09 — 🏗️ Progetto `match_utils.py` T1–T3 (in corso) — **7.5/10**
+
+- **Corretto:** file nuovo; T2 (`embedda` + `@`) ok; T3 quattro casi (CF×soglia) nella direzione giusta; idea #69 (esatto ≠ coseno) presente.
+- **Manca:** T1 senza strip spazi (es. `"…x "` deve matchare); esito `"da rivedere"` vs `"da_rivedere"`; docstring soglia/criterio; T4 assert non ancora nel file; `print` solo sul coseno.
+- **Next:** normalizzare CF con strip+case; stringhe esito esatte; assert T4 verdi; docstring.
+
+### 2026-11-09 — 🏗️ T4 assert consegna vs numeri reali — **diagnosi studente corretta**
+
+- Misura MiniLM: `"Busta paga ottobre 2025"` vs `"Certificazione Unica 2026"` → coseno **0.4766** (< 0.50).
+- Con CF uguali + sotto soglia → `"da_rivedere"` (non `"coerenti"`). L’assert originale della consegna era sbagliato (numero non verificato).
+- Fix capitolo: T4 riscritto con A) da_rivedere, B) coerenti su cedolino≈0.70, C) CF diverso ≠ coerenti.
+
+### 2026-11-09 — 🏗️ Progetto `match_utils.py` T1–T4 — **8/10** (esame)
+
+- **Corretto:** T2 ok; docstring con soglia/criterio; assert A/B/C verdi; casi CF uguali (coerenti / da_rivedere) allineati ai numeri MiniLM.
+- **Manca:** T1 senza `.strip()` → `match_esatto("…X", "…x ")` = **False** (consegna vuole True). CF diversi + titoli simili (caso C reale) → esito `"da rivedere"` (spazio) invece di `"diversi"`; assert C (`!= coerenti`) maschera il bug.
+- **Next:** strip in T1; ramo CF diversi → sempre `"diversi"`; stringhe esito esatte; opzionale `if/elif`.
+
+### 2026-11-09 — 🏗️ `match_utils.py` — **post-feedback 9/10**
+
+- **Fix applicato:** T1 `.strip()` + assert spazi → **True**. Assert A/B/C ancora verdi. Voto esame resta **8/10**.
+- **Resta:** CF diversi + titoli identici (coseno 1.0) → esito `"da rivedere"` (con spazio). Il docstring dice `"diversi"`. L’assert C (`!= "coerenti"`) non lo vede.
+
 ---
 
 ## Lacune e dubbi ancora aperti
@@ -373,4 +444,5 @@ _(nessuna ancora)_
 
 ## Note per il capitolo successivo (mentor)
 
-- _
+- Chiusura 09/11: rinforzi #67 #70 #71 già nel cap.04. E5 colloquio rimasto vuoto → mock del cap.04.
+- Voto difficoltà non dato in chiusura.

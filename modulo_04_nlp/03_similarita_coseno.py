@@ -163,6 +163,8 @@ import pandas as pd                                            # tabella delle n
 
 from numpy.typing import NDArray                               # type hint vettori (come nel 02b)
 
+from collections import Counter
+
 from embed_utils import PERCORSO_VETTORI, carica_modello_frasi, embedda, carica_vettori  # utilities del 02b
 
 # 🔁 RIPASSO PROPOSITIVO — `coseno(a, b)` (cap. 02a/02b, testo_utils)
@@ -1613,6 +1615,65 @@ for v in vicini_mini:
 #
 # SCRIVILA QUI:
 
+print("\nEsercizio 7\n")
+
+benchmark = [
+    ("busta paga con totale competenze e trattenute del mese", "busta_paga"),
+    ("redditi da lavoro dipendente e ritenute nella certificazione unica", "cu"),
+    ("estratto conto con elenco movimenti bonifici e saldo progressivo", "estratto_conto"),
+    ("atto notarile", "altro")
+]
+
+def scheda_ricerca(
+    benchmark: list[tuple[str, str]],
+    corpus_tipi: list[str],
+    E: NDArray[np.float64],
+    modello,
+    k: int = 3,
+    soglia: float = 0.7) -> list[dict[str, object]]:
+    
+    if isinstance(benchmark, tuple):
+        S = E @ embedda(benchmark[0], modello, normalizza=True)[0]
+        candidati = top_k(S, k)
+        sopra_soglia = decidi_con_soglia(candidati, soglia)
+        esito = "risposta" if sopra_soglia else "non_lo_so"
+        falso_positivo_semantico_rischio = corpus_tipi[candidati[0][0]]  != Counter([corpus_tipi[i] for i, _ in sopra_soglia]).most_common(1)[0][0] if sopra_soglia else False    
+        return [{
+            "candidati": top_k(S, k),
+            "ranking": candidati,
+            "sopra_soglia": sopra_soglia,
+            "soglia": soglia,
+            "esito": esito,
+            "falso_positivo_semantico_rischio": falso_positivo_semantico_rischio
+        }]
+        
+    qs = embedda([t for t, _ in benchmark], modello, normalizza=True)
+    results = []  
+    for q in qs:
+        S = E @ q
+        candidati = top_k(S, k)
+        sopra_soglia = decidi_con_soglia(candidati, soglia)
+        esito = "risposta" if sopra_soglia else "non_lo_so"
+        falso_positivo_semantico_rischio = corpus_tipi[candidati[0][0]]  != Counter([corpus_tipi[i] for i, _ in sopra_soglia]).most_common(1)[0][0] if sopra_soglia else False
+        
+        results.append({
+            "candidati": candidati,
+            "ranking": candidati,
+            "sopra_soglia": sopra_soglia,
+            "soglia": soglia,
+            "esito": esito,
+            "falso_positivo_semantico_rischio": falso_positivo_semantico_rischio
+        })        
+    return results
+        
+if __name__ == "__main__":
+        results = scheda_ricerca(benchmark, note['tipo'].tolist(), E, modello, 3, 0.7)
+        from pprint import pprint
+        for r in results:
+            pprint(r)
+            print("\n")
+            
+            
 # -----------------------------------------------------------------------------
 # E8 · 🌐 [CROSS-CAPITOLO] — classifica PRIMA, cerca DENTRO (cap. 01 + 03)
 # -----------------------------------------------------------------------------
@@ -1638,6 +1699,42 @@ for v in vicini_mini:
 #          e soglia: quale pezzo ha DECISO la risposta finale in questo giro?"
 #
 # RISPOSTA TODO 5:
+
+print("\nEsercizio 8\n")
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+
+note = pd.read_csv(PERCORSO_CSV)
+testi = note['testo'].tolist()
+tipi = note['tipo'].tolist()
+pipe = Pipeline([("tfidf", TfidfVectorizer()),
+                ("clf", LogisticRegression(max_iter=1000))])
+pipe.fit(testi, tipi)
+query = "addebito bolletta in conto"
+query_type = pipe.predict([query])[0]
+idx_qt = list(pipe.named_steps["clf"].classes_).index(query_type)
+prob = pipe.predict_proba([query])[0][idx_qt]
+corpus_per_tipo = [testi[i] for i, value in enumerate(tipi) if value == query_type]
+corpus_per_tipo.append(query)
+E_q = embedda(corpus_per_tipo, modello, normalizza=True)
+q = E_q[-1]
+E = E_q[:-1]
+S = E @ q
+
+tops = top_k(S, 3)
+tops_dopo_soglia = decidi_con_soglia(tops, 0.7)
+print(tops_dopo_soglia[0][1])
+print(corpus_per_tipo[tops_dopo_soglia[0][0]]), print("\n")
+
+E = embedda(testi, modello, normalizza=True)
+S = E @ q
+tops = top_k(S, 3)
+tops_dopo_soglia = decidi_con_soglia(tops, 0.7)
+print(tops_dopo_soglia[0][1])
+print(testi[tops_dopo_soglia[0][0]])
+
+# In questo caso la risposta è stata decisa totalemente dal coseno e la soglia, il classificatore non ha fornito alcun vantaggio
 
 # -----------------------------------------------------------------------------
 # E9 · 📚 [ALAMMAR] — bi-encoder, cross-encoder e il re-ranking (riformulato)
@@ -1671,6 +1768,14 @@ for v in vicini_mini:
 #         re-ranking. Perché? (2 righe: pensa alle interazioni parola-parola)
 #
 # RISPOSTE:
+# TODO 1:
+# codifica di TUTTI i documenti -> codifica della query -> top-k sul corpus -> re-rank dei candidati -> soglia e risposta
+
+# TODO 2:
+# Perchè nel bi encoder ogni vettore è a se stante, e può essere pre calcolato e salvato così come è. Il cross encoder assegna un punteggio in base alla relazione che il vettore di E ha con la query, e quindi cambia sempre proprio in base alla query.
+
+# TODO 3:
+# Perchè anche se il senso pone i vettori in luoghi vicini, l'interezione parola per parola farebbe emergere che parlano di argomenti diversi, e quindi abbasserebbe il punteggio portandolo sotto soglia.
 
 
 # =============================================================================
@@ -1701,11 +1806,13 @@ for v in vicini_mini:
 #
 # --- T3 · verifica_coppia_documenti(doc_a, doc_b, modello, soglia=0.50) -------
 # doc = dict con chiavi "cf" e "titolo" (es. "Busta paga ottobre 2025").
-# ESEMPIO GUIDATO su UNA coppia, poi la funzione la scrivi tu:
+# ESEMPIO GUIDATO (misurato 09/11/2026 su MiniLM):
 #   doc1 = {"cf": "RSSMRA80A01H501X", "titolo": "Busta paga ottobre 2025"}
 #   doc2 = {"cf": "RSSMRA80A01H501X", "titolo": "Certificazione Unica 2026"}
 #   cf_uguali = match_esatto(doc1["cf"], doc2["cf"])             # True
-#   sim = match_semantico(doc1["titolo"], doc2["titolo"], modello)  # esegui e leggi
+#   sim = match_semantico(doc1["titolo"], doc2["titolo"], modello)
+#   # sim ≈ 0.48 → SOTTO soglia 0.50 → con CF uguali l'esito è "da_rivedere"
+#   # (stesso CF non basta: titoli di tipi diversi non passano la soglia)
 # Restituisce un dict:
 #   {"cf_uguali": bool, "coseno_titoli": float, "sopra_soglia": bool,
 #    "esito": "coerenti" | "da_rivedere" | "diversi"}
@@ -1714,11 +1821,19 @@ for v in vicini_mini:
 #   - CF uguali + titoli sopra soglia → "coerenti"
 #   - il resto → "da_rivedere" (un umano guarda)
 #
-# --- T4 · ASSERT DI REGRESSIONE ------------------------------------------------
-#   assert verifica_coppia_documenti(doc1, doc2, m)["esito"] == "coerenti"
+# --- T4 · ASSERT DI REGRESSIONE (numeri verificati 09/11/2026) -----------------
+#   m = carica_modello_frasi()
+#   # A) stesso CF, titoli di TIPI diversi → sotto soglia → da_rivedere
+#   doc1 = {"cf": "RSSMRA80A01H501X", "titolo": "Busta paga ottobre 2025"}
+#   doc2 = {"cf": "RSSMRA80A01H501X", "titolo": "Certificazione Unica 2026"}
+#   assert verifica_coppia_documenti(doc1, doc2, m)["esito"] == "da_rivedere"
+#   # B) stesso CF, titoli SEMANTICAMENTE vicini → coerenti
+#   #    (coseno "Busta paga ottobre 2025" vs "Cedolino di ottobre 2025" ≈ 0.70)
+#   doc_ok = {"cf": "RSSMRA80A01H501X", "titolo": "Cedolino di ottobre 2025"}
+#   assert verifica_coppia_documenti(doc1, doc_ok, m)["esito"] == "coerenti"
+#   # C) CF diverso, anche con titolo IDENTICO → mai coerenti (#69)
 #   doc3 = {"cf": "VRDLGI90B02F205Z", "titolo": "Busta paga ottobre 2025"}
 #   assert verifica_coppia_documenti(doc1, doc3, m)["esito"] != "coerenti"
-#   # anche se i titoli sono IDENTICI: il CF diverso blocca tutto.
 #
 # Definition of Done del task: match_utils.py esiste, T1-T3 scritte da te,
 # T4 verde, soglia e criterio di esito dichiarati nel docstring.
@@ -1729,13 +1844,13 @@ for v in vicini_mini:
 # =============================================================================
 # CHECK FINALE
 # =============================================================================
-# [ ] Le tre funzioni Regola 45 (top_k, decidi_con_soglia, precision_su_k) sono
+# [v] Le tre funzioni Regola 45 (top_k, decidi_con_soglia, precision_su_k) sono
 #     scritte da me e passano i mini-esercizi di verifica
-# [ ] So dire a memoria: perché dot = coseno su norme 1
-# [ ] So dire a memoria: cosa cambia al denominatore tra precision@k e recall@k
-# [ ] So dire a memoria: la regola "cifre e codici → match esatto"
-# [ ] Quiz di verifica ≥ 70%, voto primo tentativo nel diario
-# [ ] match_utils.py creato con assert verdi
+# [v] So dire a memoria: perché dot = coseno su norme 1
+# [v] So dire a memoria: cosa cambia al denominatore tra precision@k e recall@k
+# [v] So dire a memoria: la regola "cifre e codici → match esatto"
+# [v] Quiz di verifica ≥ 70%, voto primo tentativo nel diario
+# [v] match_utils.py creato con assert verdi
 # [ ] Voto difficoltà 1-10 comunicato al mentor
 
 

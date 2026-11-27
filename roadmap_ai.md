@@ -6,25 +6,24 @@
 > **Profilo di arrivo**: professionista che sa collegare LLM, RAG e agenti a prodotti web reali —
 > il profilo più ricercato nel mercato tech italiano ed europeo nel 2026.
 >
-> **Ultimo aggiornamento**: 28/07/2026 — **revisione di allineamento al mercato**. Verificata contro le roadmap
-> AI Engineer 2026 pubbliche, lo stato dei framework per agenti, il fine-tuning e i dati occupazionali.
-> Modifiche principali: nuovo capitolo **Context Engineering** (M6-10), strato **multi-provider** e decisione
-> **contesto lungo vs RAG** (M5), reranking e pgvector (M6), sicurezza MCP (M7), DPO/GRPO/RFT (M8),
-> sezione mercato riscritta con dati 2026 e forbici salariali italiane.
-> Revisione precedente: 22/02/2026 (integrazione obiettivo broker / MVP vendibile: § Modulo 10).
+> **Ultimo aggiornamento**: 03/11/2026 — aggiunto **Ponte Inferenza Locale** (dopo M5, prima di M6):
+> profilo Ops + capitolo-porta systems. Obiettivo: specializzazione anche su runtime locale
+> (prefill/decode, KV cache, quantizzazione, Ollama/llama.cpp/vLLM, serving, benchmark).
+> Revisione precedente: 28/07/2026 (allineamento mercato: Context Engineering, multi-provider, ecc.).
 
 ---
 
-## Struttura del Corso — 10 Moduli + 3 Pilastri Trasversali
+## Struttura del Corso — 10 Moduli + 2 Ponti + 3 Pilastri Trasversali
 
 ```
 FONDAMENTA                    CORE AI                       PRODUZIONE
 ┌──────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
 │ M1: Python   │    │ M5: LLM & Prompt Eng │    │ M9: MLOps, Docker,   │
-│    & Dati    │    │ M6: RAG Systems      │    │     Test & Deploy    │
-│ M2: ML       │    │ M7: AI Agents        │    │ M10: Progetto Finale │
-│ M3: DL & CV  │    │ M8: Fine-Tuning      │    │      Full-Stack AI   │
-│ M4: NLP &    │    │                      │    │                      │
+│    & Dati    │    │ ★ Ponte Inferenza    │    │     Test & Deploy    │
+│ M2: ML       │    │   Locale (Ops+porta) │    │ M10: Progetto Finale │
+│ ★ Ponte Mat. │    │ M6: RAG Systems      │    │      Full-Stack AI   │
+│ M3: DL & CV  │    │ M7: AI Agents        │    │                      │
+│ M4: NLP &    │    │ M8: Fine-Tuning      │    │                      │
 │   Embeddings │    │                      │    │                      │
 └──────────────┘    └──────────────────────┘    └──────────────────────┘
         │                      │                          │
@@ -39,6 +38,8 @@ FONDAMENTA                    CORE AI                       PRODUZIONE
               └─────────────────────────────────┘
 ```
 
+> ★ **Ponti**: Ponte Matematico (M2→M3); **Ponte Inferenza Locale** (M5→M6, canonico dal 03/11/2026).
+
 ---
 
 ## Timeline
@@ -48,6 +49,7 @@ FONDAMENTA                    CORE AI                       PRODUZIONE
 | **1** | M1 — Python & Dati | Base Python solida + Catalogo E-commerce v1 |
 | **2** | M2 — ML + Ponte Matematico + M3 — DL & CV | 2 demo deployate (Streamlit + Gradio) + intuizioni matematiche |
 | **3** | M4 — NLP + M5 — LLM & Prompt Eng. | 2 demo + competenze LLM operative |
+| **3–4** | **Ponte Inferenza Locale** (dopo M5) | Runtime locale misurato (Ops + porta systems) |
 | **4** | M6 — RAG + M7 — Agents | 2 demo + le 2 skill più richieste |
 | **5** | M8 — Fine-Tuning + M9 — MLOps | Pipeline produzione completa |
 | **6** | M10 — Progetto Finale | Prodotto full-stack deployato + portfolio completo |
@@ -191,11 +193,11 @@ FONDAMENTA                    CORE AI                       PRODUZIONE
 | # | File | Argomento | Perché serve |
 |---|------|-----------|-------------|
 | 01 | `01_testo_come_numeri.py` ✅ **chiuso 05/10** (voto 4) | Tokenizzazione di testo italiano sporco (apostrofi, importi, date), bag of words, TF-IDF, similarità coseno fra documenti | Come il testo diventa numeri — e perché contare non basta |
-| 02a | `02a_embeddings_concetto.py` 🟡 **scritto 05/10** (riscritto integralmente), da svolgere | L'idea di embedding: spazio denso, ipotesi distribuzionale, limiti. **Mappa calcolata dai 30 documenti** del cap.01 (co-occorrenze → PPMI → SVD), zero installazioni. Coseno a memoria (retrieval), task prodotto su `testo_utils.py` | IL concetto chiave — prerequisito per RAG, vector DB, tutto |
-| 02b | `02b_embeddings_pratica.py` ⚪ **placeholder** | `sentence-transformers`, `encode()`, multilingua, TF-IDF vs embeddings | Split dal 02 il 29/09: separa il concetto dalla logistica dei download |
-| 03 | `03_similarita_coseno.py` | Misurare la "distanza" tra significati | Prerequisito per RAG e vector DB |
-| 04 | `04_transformer_spiegato.py` | L'architettura Transformer ad alto livello (senza formule) | "Perché GPT funziona?" — domanda da colloquio |
-| 05 | `05_huggingface_pipeline.py` | HuggingFace: pipeline, modelli pre-addestrati, tokenizer | L'ecosistema standard open-source |
+| 02a | `02a_embeddings_concetto.py` ✅ **chiuso 08/10** (voto 6) | Mappa PPMI/SVD dai 30 documenti, coseno a memoria, task su `testo_utils.py` | IL concetto chiave — prerequisito per RAG, vector DB, tutto |
+| 02b | `02b_embeddings_pratica.py` ✅ **chiuso 19/10** (voto 8) | MiniLM, sottoparole, pooling, `embed_utils.py` | Pratica embeddings, pagella a 3 motori |
+| 03 | `03_similarita_coseno.py` ✅ **chiuso 09/11** (voto ⏳) | Coseno, top-k, soglia, precision@k, `match_utils.py` | Prerequisito per RAG e vector DB |
+| 04 | `04_transformer_spiegato.py` ✅ **chiuso 27/11, voto 6** | Attention su un giocattolo. Chiusura anticipata (esercizi finali saltati) | "Perché GPT funziona?" — domanda da colloquio |
+| 05 | `05_huggingface_pipeline.py` 🟡 **scritto 27/11** | HuggingFace: tokenizer MiniLM, maschera, model card | L'ecosistema standard open-source |
 | 06 | `06_sentiment_classificazione.py` | Sentiment analysis + classificazione testo | Applicazione pratica immediata |
 | 07a | `07a_progetto_core_testuale.py` ⚪ **placeholder** | Core testuale + contratto, verificato senza interfaccia | Split dal 07 il 29/09: replica la tappa "core senza UI" che ha funzionato nel M3 |
 | 07b | `07b_progetto_streamlit_deploy.py` ⚪ **placeholder** | App Streamlit + deploy + 🔄 confronto prima/dopo | Portfolio piece #3 |
@@ -226,7 +228,7 @@ FONDAMENTA                    CORE AI                       PRODUZIONE
 | 04 | `04_function_calling.py` | L'LLM "chiama" le tue funzioni Python | Ponte tra linguaggio naturale e codice |
 | 05 | `05_streaming_errori.py` | Streaming risposte + gestione errori + rate limiting | UX reattiva + robustezza |
 | 06 | `06_multi_provider_litellm.py` | **NUOVO** — OpenAI vs Anthropic vs Gemini: differenze reali (streaming, rate limit, contesto, multimodale) + **LiteLLM** come strato unificato + fallback tra provider | Le roadmap 2026 danno per scontato il multi-provider. Scrivere codice legato a un solo fornitore e' debito tecnico |
-| 07 | `07_ollama_modelli_locali.py` | Ollama + modelli open-source: deployment locale, API vs locale | Strategia costi + privacy |
+| 07 | `07_ollama_modelli_locali.py` | Ollama + modelli open-source: deployment locale, API vs locale. **Gateway**: uso operativo della “scatola”; il cofano (prefill, KV cache, quantizzazione, runtime a confronto) si apre nel **Ponte Inferenza Locale** subito dopo M5 | Strategia costi + privacy; prerequisito del Ponte |
 | 08 | `08_multimodale_vision.py` | Inviare immagini all'LLM (vision) | Trend in crescita — testo + visione |
 | 09 | `09_contesto_lungo_vs_rag.py` | **NUOVO** — finestre da 1-2M token: quando il contesto lungo basta e RAG e' overhead. **Prompt caching** lato provider (fino a ~90% di risparmio sulle parti fisse del prompt). Framework di decisione con calcolo costi | E' la prima decisione architetturale del 2026, e va presa **prima** di costruire un RAG. Prerequisito consapevole del M6 |
 | 10 | `10_costi_caching.py` | Scelta modello, batching, semantic caching (concetto), tracciamento costi | Costi esplodono senza ottimizzazione |
@@ -247,11 +249,62 @@ FONDAMENTA                    CORE AI                       PRODUZIONE
 
 **Tempo**: 3 settimane (era 2-3, +2 capitoli)
 
+> **Dopo M5**: obbligatorio il **Ponte Inferenza Locale** (sezione sotto) prima di aprire M6.
+
+---
+
+## Ponte Inferenza Locale — bridge tra M5 e M6 (Ops + porta systems)
+
+> **Canonico dal 03/11/2026** (richiesta studente). Stesso pattern del Ponte Matematico M2→M3:
+> non è un “modulo numerato”, è un ponte obbligatorio. Cartella prevista: `ponte_inferenza_locale/`
+> (README + capitoli + `sessioni_capitoli/` + bridge Regola 40). I file `.py` si scrivono a **fine M5**,
+> non ora (M4 in corso resta intatto).
+
+**Obiettivo**: diventare competente come **inference ops** in locale — misurare, scegliere runtime,
+quantizzare, dimensionare VRAM, servire un’API — più una **porta** verso il profilo systems
+(continuous batching, PagedAttention a livello di idea + misure), senza corso di kernel CUDA.
+
+| # | File | Argomento | Perché serve |
+|---|------|-----------|-------------|
+| 01 | `01_anatomia_richiesta.py` | Prefill vs decode; TTFT (tempo al primo token) vs token/s; perché il primo pezzo è lento | Leggere una latenza senza mitologia |
+| 02 | `02_memoria_contesto.py` | Budget VRAM; KV cache; lunghezza contesto; cosa “mangia” la scheda | Evitare OOM e swap sulla macchina di studio |
+| 03 | `03_quantizzazione.py` | Q2–Q8 / GGUF; qualità vs footprint; quando scendere di bit è un errore | Scegliere Q4/Q5 con criterio, non per moda |
+| 04 | `04_runtime_confronto.py` | Ollama vs llama.cpp vs vLLM: quando quale; API OpenAI-compatible | Scelta tooling da specialista ops |
+| 05 | `05_serving_locale.py` | Endpoint stabile; concorrenza; limiti; integrazione con app (torre) | Il modello diventa un servizio riusabile |
+| 06 | `06_misurare_benchmark.py` | Protocollo benchmark; p50/p95; regressioni; report ripetibile | Portfolio e disciplina da produzione |
+| 07 | `07_porta_systems.py` | Continuous batching + PagedAttention (idea + trade-off + cosa misurare); mappa “cosa studiare dopo” | Ponte verso systems senza deragliare in kernel CUDA |
+
+**Progetto di fine Ponte**: servire un modello **7–8B** locale con report VRAM/latenza e client minimale
+(chiamata tipo API) riusabile dalla torre — pezzo portfolio **inference ops**.
+
+**Fuori scope (esplicito)**: scrittura kernel CUDA; multi-GPU hands-on obbligatorio; TensorRT-LLM production
+full stack. Eventuale approfondimento systems post-Ponte o in M9 se servirà.
+
+**Piattaforma**: PC di lavoro — RTX 3060 **12 GB** VRAM + **16 GB** RAM. Default lab: **7–8B Q4/Q5**.
+Un 14B solo casi guidati a contesto corto. PC privato (Vega): modelli ~3B su CPU.
+
+**Librerie / tool** (indicativi, da fissare in scrittura capitoli): Ollama; client OpenAI-compatible;
+opz. llama.cpp / bindings; metriche via script Python; vLLM solo se entra nel lab o in modalità lettura+demo.
+
+**Analogie ponte**: Prefill → caricare tutta la pagina in RAM prima di scrollare; decode → generare riga per riga.
+KV cache → cronologia già “digerita” (non ricalcolare da capo). Quantizzazione → comprimere un video
+(Q4 più piccolo, un po’ meno nitido). Ollama → `php artisan serve` comodo; llama.cpp → controllo fine;
+vLLM → server pensato per tanti clienti insieme. TTFT → TTFB di una risposta HTTP.
+
+**Tempo**: ~2–3 settimane
+
+**Prerequisito**: M5 chiuso (in particolare cap.07 Ollama come uso). **Successivo**: M6 RAG, già consapevole
+di costo prefill/KV quando il contesto cresce.
+
 ---
 
 ## Modulo 6 — RAG Systems
 
 **Obiettivo**: costruire un RAG completo da zero. **Skill #1 più richiesta** — 74.5% delle job posting AI.
+
+> **Prerequisito (dal 03/11/2026)**: aver chiuso il **Ponte Inferenza Locale**. Il RAG spinge contesto e
+> retrieval verso l'LLM: senza prefill/KV/VRAM chiari si costruiscono pipeline cieche sui costi di latenza
+> e memoria.
 
 | # | File | Argomento | Perché serve |
 |---|------|-----------|-------------|
@@ -379,6 +432,10 @@ FONDAMENTA                    CORE AI                       PRODUZIONE
 **Analogie ponte**: Docker → `node_modules` per l'intero OS. CI/CD → deployment pipeline Laravel Forge/Envoyer. Health check → ping monitoring. Redis cache → cache Laravel.
 
 **Tempo**: 2 settimane
+
+> **Riuso del Ponte Inferenza Locale**: metriche TTFT/token/s, scelta runtime e report VRAM del Ponte
+> non si reinventano in M9 — qui si industrializzano (container, CI, monitoring, caching) sul serving
+> già compreso a livello ops.
 
 ---
 
