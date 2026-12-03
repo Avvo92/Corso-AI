@@ -58,11 +58,11 @@
 
 | Campo | Valore |
 |-------|--------|
-| **Data** | 27/11/2026 |
-| **Cosa è stato fatto** | Chiusura M4 cap.04 su richiesta, voto difficoltà **6**. Diagnosi dal diario. Non svolti per scelta: V7, Mini 3.4, E9, E10, `scelta_famiglia_torre`, mock. Scritti bridge R04 e `05_huggingface_pipeline.py`. File del cap.04 non modificato. |
-| **Errori emersi** | `softmax_righe` esame **4/10** (poi fix). V5 esame **3/10** (`X.T @ X` al posto di `pesi`). E2 esame **5.5**. E5 senza riga «PUNTI CHE VEDO» (pattern #6). #70 ancora 🔴. |
-| **Cosa fare nella prossima sessione** | Bridge R04, poi quiz ingresso del cap.05. Se vuole, voto 1–10 del cap.03. Ponte Inferenza = solo post-M5. |
-| **Stato motivazione** | Buona sulla teoria (Q/K/V, encoder/decoder, KV cache ragionati in chat). Gli esercizi finali discorsivi li ha trovati poco interessanti e ha chiesto di chiudere. |
+| **Data** | 02/12/2026 |
+| **Cosa è stato fatto** | Cap.05: E5 **6.5**/post **10**; E6–E8 **10** (CF = stessa persona). |
+| **Errori emersi** | Pattern #6: 1° E5 senza riga (fix ok). V6 shape; V8 busta. #70 `match_utils`. |
+| **Cosa fare nella prossima sessione** | E9–E10 + progetto. Voto cap.03 ⏳. |
+| **Stato motivazione** | Negli esercizi finali del 05. |
 
 ### ➕ Coda della sessione 29 — apertura M4 (25/09/2026)
 
