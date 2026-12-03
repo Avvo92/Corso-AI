@@ -955,6 +955,12 @@ def scelta_famiglia_torre() -> dict:
     """
     raise NotImplementedError("Compila il dict. Gli assert sono nel commento sopra.")
 
+P = np.array([[1.0, 2.0], [0.0, 3.0]])
+massimi = P.max(axis=1)  # volevi il massimo di ogni riga
+
+print(massimi)
+
+
 
 # =============================================================================
 # SOLUZIONI — solo dopo il tentativo
